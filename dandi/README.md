@@ -77,6 +77,31 @@ A session is stored in the Dandiset as:
 The organized copy doubles the disk space of the sessions being uploaded, videos included. Delete
 `dandiset_upload/` when the upload has finished.
 
+## Running the steps by hand
+
+The script is a wrapper around four `dandi` commands. You can run them yourself in a terminal
+instead, from the repository root, with `DANDI_API_KEY` set. They are steps 2 to 5 of the table
+above; run NWB Inspector first, as described in the [README](../README.md#checking-the-output).
+
+```bash
+# 2. Create a local folder for the Dandiset that holds only its dandiset.yaml
+uv run dandi download --download dandiset.yaml --output-dir <upload_dir_path> https://dandiarchive.org/dandiset/001973/draft
+
+# 3. Copy the NWB files and their videos into it under the names DANDI requires
+uv run dandi organize --dandiset-path <upload_dir_path>/001973 --files-mode copy --update-external-file-paths --media-files-mode copy <output_dir_path>/*.nwb
+
+# 4. Validate
+uv run dandi validate <upload_dir_path>/001973
+
+# 5. Upload
+uv run dandi upload --dandi-instance dandi <upload_dir_path>/001973
+```
+
+`<upload_dir_path>` is any empty folder outside the repository. Do not leave out
+`--update-external-file-paths` and `--media-files-mode copy`: without them the videos are not
+uploaded. For the sandbox, use `https://sandbox.dandiarchive.org/dandiset/<sandbox_dandiset_id>/draft`
+in step 2 and `--dandi-instance dandi-sandbox` in step 5, with the key in `DANDI_SANDBOX_API_KEY`.
+
 ## Adding or replacing sessions
 
 Run the same command again. To upload only some sessions, put their NWB files in a folder of their
@@ -112,8 +137,8 @@ Releasing the embargo and publishing a version are also done on the website; see
 ## What was and was not tested
 
 The files that are in Dandiset 001973 were uploaded on 2026-11-13 by running by hand the same four
-`dandi` commands the script runs in steps 2 to 5 (`download`, `organize`, `validate`, `upload`),
-with the same options.
+`dandi` commands the script runs in steps 2 to 5, with the same options; they are listed in
+[Running the steps by hand](#running-the-steps-by-hand).
 
 The script itself was run through steps 1 to 4 on sessions 119247 and 124770 with
 `--validate_only`. Its upload step has not been run. Use `--validate_only` first, and consider a
