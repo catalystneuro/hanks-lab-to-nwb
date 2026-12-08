@@ -12,6 +12,7 @@ Each session becomes one NWB file containing:
 - the Bpod behavior: states, events, actions and the trials table, on the Doric clock, with
   [HED](https://www.hedtags.org) annotations of the state, event and action types
 - a link to the behavior video, with one timestamp per frame
+- the SLEAP pose estimation of the video, for sessions that have one
 - hardware, subject and session metadata, with ontology identifiers for the institution,
   experimenter, species and brain regions
 
@@ -53,6 +54,7 @@ All sessions are read from one folder. The number in each file name is the sessi
 | `Session_{session_id}.doric` | Raw fiber photometry acquisition, session start time | yes |
 | `mov_{session_id}.mp4` | Behavior video | no |
 | `mov_{session_id}.doric` | Frame times of the video | only with the mp4 |
+| `pose_{session_id}.slp` | SLEAP pose estimation of the video | no; needs the mp4 and its `.doric` |
 
 The two `.pkl` files are pickled Python objects. The environment that runs the conversion must
 have a pandas version that can read the pickles written by the preprocessing environment.
@@ -118,7 +120,7 @@ notebooks need `jupyter`, which is not part of the conversion environment.
 
 [adapting_the_pipeline.md](src/hanks_lab_to_nwb/embargo2026/adapting_the_pipeline.md) says what to
 edit for a new session, brain region, fiber count, wavelength, preprocessing step, Bpod task or
-camera, and how to start a new experiment. Read its section "Changes that convert without an
+camera, how to add pose estimation, and how to start a new experiment. Read its section "Changes that convert without an
 error" after any change to the rig, the task or the preprocessing: it lists the mistakes the
 conversion cannot detect.
 
@@ -140,6 +142,7 @@ conversion cannot detect.
         │   │   ├── bandit_task.yaml            session and task description, bandit task
         │   │   ├── fiber_photometry.yaml       fiber photometry hardware and series
         │   │   ├── video.yaml                  camera
+        │   │   ├── pose_estimation.yaml        description of the SLEAP pose estimation
         │   │   ├── external_resources.yaml     ontology identifiers
         │   │   ├── bpod_behavior_columns.yaml  Bpod events, actions and trial columns
         │   │   └── hed.yaml                    HED annotations of the Bpod states, events and actions
@@ -164,3 +167,4 @@ several interfaces into one file. The interfaces in `interfaces/` are:
 | `BpodBehaviorInterface` | `sess_data_{session_id}.pkl`, `fp_data_{session_id}.pkl` | Bpod task tables with HED annotations, and `trials` |
 | `SpyglassVideoInterface` | `mov_{session_id}.mp4`, `mov_{session_id}.doric` | Behavior video link and camera |
 | `SpyglassEpochInterface` | `mov_{session_id}.doric` | Session epoch and task table |
+| `SLEAPInterface` (from NeuroConv) | `pose_{session_id}.slp` | Pose estimation series and skeleton |

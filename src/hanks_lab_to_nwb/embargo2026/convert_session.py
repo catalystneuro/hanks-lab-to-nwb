@@ -36,9 +36,9 @@ def session_to_nwb(
     """Convert one Hanks lab session to NWB.
 
     Writes the Bpod behavior, the processed fiber photometry series and their artifact windows,
-    the raw fiber photometry acquisition, and the behavior video when ``mov_{session_id}.mp4``
-    is present. ``Session_{session_id}.doric`` is required: the session start time is read
-    from it.
+    the raw fiber photometry acquisition, the behavior video when ``mov_{session_id}.mp4``
+    is present, and the SLEAP pose estimation when ``pose_{session_id}.slp`` is present.
+    ``Session_{session_id}.doric`` is required: the session start time is read from it.
 
     Parameters
     ----------
@@ -104,6 +104,7 @@ def session_to_nwb(
     sess_data_path = str(data_dir_path / f"sess_data_{session_id}.pkl")
     fp_data_path = str(data_dir_path / f"fp_data_{session_id}.pkl")
     video_path = data_dir_path / f"mov_{session_id}.mp4"
+    pose_path = data_dir_path / f"pose_{session_id}.slp"
     source_data = dict(
         Behavior=dict(
             file_path=sess_data_path,
@@ -133,6 +134,17 @@ def session_to_nwb(
             video_name="BehaviorVideo",
         )
         source_data["Epoch"] = dict(file_path=video_path.with_suffix(".doric"))
+    # SLEAP pose estimation of the behavior video. A .slp file stores the video frame number of
+    # each pose, not a time. With frames_per_second=1.0 the interface reports those frame numbers
+    # as its times, and they are replaced with the Doric-clock frame times after the converter is
+    # built (see below).
+    if pose_path.exists():
+        if not video_path.exists():
+            raise ValueError(
+                f"{pose_path.name} was found but {video_path.name} was not. The pose estimation is aligned "
+                f"with the frame times in {video_path.with_suffix('.doric').name}, so it needs the video files."
+            )
+        source_data["PoseEstimation"] = dict(file_path=pose_path, frames_per_second=1.0)
     for interface_name, signal_key, meta_key in PROCESSED_SIGNALS:
         source_data[interface_name] = dict(
             file_path=fp_data_path,
@@ -152,6 +164,21 @@ def session_to_nwb(
     )
 
     converter = HanksLabNWBConverter(source_data=source_data)
+
+    # Put the pose estimation on the Doric clock: each pose takes the time of the video frame it
+    # was estimated on, from the same mov_{session_id}.doric frame times the video is written with.
+    if "PoseEstimation" in source_data:
+        (frame_times,) = converter.data_interface_objects["Video"].get_original_timestamps()
+        pose_interface = converter.data_interface_objects["PoseEstimation"]
+        pose_times = pose_interface.temporal_alignment[pose_interface.metadata_key]
+        frame_indices = pose_times.get_times().astype(int)
+        if frame_indices.max() >= len(frame_times):
+            raise ValueError(
+                f"{pose_path.name} has a pose on frame {frame_indices.max()}, but {video_path.name} has "
+                f"{len(frame_times)} frames. Check that the .slp file was made from this session's video."
+            )
+        pose_times.set_times(frame_times[frame_indices])
+
     metadata = converter.get_metadata()
 
     session_start_time = metadata["NWBFile"]["session_start_time"]
@@ -173,6 +200,9 @@ def session_to_nwb(
     metadata = dict_deep_update(metadata, _video_yaml)
     # Ontology terms (HERD); run_conversion writes them under /general/external_resources.
     metadata = dict_deep_update(metadata, _external_resources_yaml)
+    if "PoseEstimation" in source_data:
+        pose_yaml = load_dict_from_file(_METADATA_DIR / "pose_estimation.yaml")
+        metadata["Pose"]["PoseEstimations"][pose_interface.metadata_key].update(pose_yaml["PoseEstimation"])
 
     metadata["Subject"]["subject_id"] = str(subject_id)
     metadata["Subject"].update(subject_metadata)
