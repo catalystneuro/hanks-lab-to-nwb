@@ -1,0 +1,8 @@
+# Metadata of the SLEAP pose estimation, used only for sessions that have a pose_{session_id}.slp
+# file. The keypoint names, the skeleton, the SLEAP version and the model are read from the .slp
+# file. The text below is what the file cannot say.
+PoseEstimation:
+  description: >
+    Pose estimation of the rat from the top-down behavior video (BehaviorVideo), computed with
+    SLEAP. Keypoint positions are in pixels of the video frame. Each pose has the timestamp of the
+    video frame it was estimated on, on the Doric clock shared with the fiber photometry data.

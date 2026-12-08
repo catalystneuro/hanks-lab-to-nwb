@@ -34,6 +34,7 @@ Per session, from one data folder:
 | `Session_{session_id}.doric` | Raw lock-in series at about 6 kHz, and the session start time | yes; the session start time is read from this file, so the conversion fails without it |
 | `mov_{session_id}.mp4` | Behavior video | no; without it the video and the session epoch are left out |
 | `mov_{session_id}.doric` | Frame times of the video | only when the mp4 is present |
+| `pose_{session_id}.slp` | SLEAP pose estimation of the video | no; see [Adding pose estimation](#adding-pose-estimation) |
 
 Where the configuration lives:
 
@@ -67,6 +68,7 @@ the file is wrong or incomplete. The linked section says what to check and edit.
 | A new per-trial column with `time` in its name | Values with the trial start time added, which is wrong for a duration. See [Changes to the Bpod task](#changes-to-the-bpod-task). |
 | A missing value in a per-trial column | `False`, `0` or `"none"`, which cannot be told apart from a real value. See [Changes to the Bpod task](#changes-to-the-bpod-task). |
 | A different camera setting, or another camera of the same model | The old values from `video.yaml`. See [Changes to the camera](#changes-to-the-camera). |
+| A `pose_{session_id}.slp` made from another video, or from a trimmed copy | Poses with the times of the wrong frames. See [Adding pose estimation](#adding-pose-estimation). |
 
 Some values exist only in the metadata files and have nothing in the source data to compare with:
 the indicator and virus, the camera lens and pixel size, and the subject's sex, strain, date of
@@ -279,6 +281,64 @@ with a `KeyError`.
 
 More than one camera needs changes in the same interface and in `convert_session.py`, which passes
 a single mp4 and sets `camera_id` to `[0]`.
+
+## Adding pose estimation
+
+The conversion writes a [SLEAP](https://sleap.ai) pose estimation with NeuroConv's
+[SLEAPInterface](https://neuroconv.readthedocs.io/en/main/conversion_examples_gallery/behavior/sleap.html).
+This part was written before the lab had pose data. It was tested with a public SLEAP example file
+in place of a real one, so check the first real session as described at the end of this section.
+
+To add the pose estimation of a session, put its predictions file in the data folder as
+`pose_{session_id}.slp`, next to `mov_{session_id}.mp4` and `mov_{session_id}.doric`, and convert
+the session as usual. Nothing has to be registered. A session without the file converts as before.
+
+Use the predictions `.slp` file that SLEAP writes when it runs inference on the session's video.
+Run the inference on `mov_{session_id}.mp4` itself, not on a trimmed or re-encoded copy, so that
+frame 0 of the `.slp` file is frame 0 of the video.
+
+What is written, in the `behavior` processing module:
+
+- a `PoseEstimation` container with one `PoseEstimationSeries` per keypoint, holding the x and y
+  position in pixels and the confidence of each pose
+- the skeleton: keypoint names and edges
+- the SLEAP version and the model, read from the `.slp` file
+- the description in `metadata/pose_estimation.yaml`, which is the only text you may want to edit
+
+### How the timestamps are aligned
+
+A `.slp` file has no times. It stores the number of the video frame each pose was estimated on.
+The conversion gives each pose the time of that frame from `mov_{session_id}.doric`, the same
+frame times the video is written with. They are on the Doric clock, so the pose estimation, the
+video, the fiber photometry and the Bpod events share one time base without any further step.
+
+This happens in `session_to_nwb` in `convert_session.py`, in the block that starts with
+"Put the pose estimation on the Doric clock". Frames without a pose are not written, so the series
+can have fewer samples than the video has frames, and its timestamps can have gaps.
+
+The alignment is by frame number only. If the `.slp` file was made from a different video with at
+least as many frames, the conversion cannot tell and writes poses with the wrong times. It stops
+with an error only when a pose is on a frame number beyond the end of the video.
+
+### When the file is different from what the conversion expects
+
+| Situation | What to do |
+|---|---|
+| The file has a different name | Change `pose_path` in `session_to_nwb` (`convert_session.py`) |
+| The `.slp` file has more than one track | An NWB file holds one subject. Add `track_name="<name>"` to `source_data["PoseEstimation"]` in `convert_session.py`. `SLEAPInterface.get_available_tracks("<file>")` lists the names |
+| The `.slp` file holds more than one video | Add `video_name="<stem of the video file>"` in the same place, or export one `.slp` file per session |
+| More than one camera | Not supported yet, like the video itself; see [Changes to the camera](#changes-to-the-camera) |
+| DeepLabCut or Lightning Pose instead of SLEAP | Replace `SLEAPInterface` in `nwbconverter.py` with NeuroConv's `DeepLabCutInterface` or `LightningPoseDataInterface` and adjust `source_data["PoseEstimation"]` |
+
+### Checking the first real session
+
+1. Convert with `stub_test = True` and run NWB Inspector.
+2. Open the file and compare the number of samples of one `PoseEstimationSeries` with the number
+   of frames that have a pose in SLEAP.
+3. Plot one keypoint over a few video frames and confirm in the video that the rat is where the
+   keypoint says at those times.
+
+Loading the pose estimation into Spyglass is not set up; the scripts in `spyglass/` ignore it.
 
 ## Other changes
 

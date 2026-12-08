@@ -16,7 +16,8 @@ classifiers = [
 dependencies = [
   # Pinned to a commit of main until neuroconv 0.11.0 is released; the conversion needs the
   # unreleased ExternalResources (HERD) writer and ExternalVideoInterface.temporal_alignment.
-  "neuroconv @ git+https://github.com/catalystneuro/neuroconv.git@691181d36173806dc13ea31aeba04464bd91bd58",
+  # The sleap extra installs what SLEAPInterface needs to read .slp pose estimation files.
+  "neuroconv[sleap] @ git+https://github.com/catalystneuro/neuroconv.git@691181d36173806dc13ea31aeba04464bd91bd58",
   "pynwb>=4.2.0",  # minimum required by neuroconv; in-file external resources (HERD) need >=4.0.0
   "nwbinspector",
   "dandi",  # organizing, validating and uploading to the DANDI Archive (dandi/ folder)

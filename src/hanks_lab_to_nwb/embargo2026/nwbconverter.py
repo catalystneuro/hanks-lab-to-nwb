@@ -1,7 +1,7 @@
 """NWBConverter for Hanks lab fiber photometry dataset."""
 
 from neuroconv import NWBConverter
-from neuroconv.datainterfaces import DoricFiberPhotometryInterface
+from neuroconv.datainterfaces import DoricFiberPhotometryInterface, SLEAPInterface
 
 from hanks_lab_to_nwb.interfaces import (
     BpodBehaviorInterface,
@@ -45,6 +45,7 @@ class HanksLabNWBConverter(NWBConverter):
         DoricFPSignal=DoricFiberPhotometryInterface,
         Video=SpyglassVideoInterface,
         Epoch=SpyglassEpochInterface,
+        PoseEstimation=SLEAPInterface,
         **{interface_name: HanksLabProcessedFiberPhotometryInterface for interface_name, _, _ in PROCESSED_SIGNALS},
         Behavior=BpodBehaviorInterface,
         FiberPhotometryArtifacts=FiberPhotometryArtifactInterface,
