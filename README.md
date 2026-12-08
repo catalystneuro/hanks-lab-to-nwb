@@ -114,6 +114,11 @@ The notebooks in `src/hanks_lab_to_nwb/tutorials` show how to read a converted f
 The first three open a local file; change the path at the top of the notebook to your own. The
 notebooks need `jupyter`, which is not part of the conversion environment.
 
+## Uploading to DANDI
+
+[dandi/README.md](dandi/README.md) describes how to upload the converted sessions and their
+videos to the DANDI Archive with `dandi/upload_to_dandi.py`.
+
 ## When the experiment changes
 
 [adapting_the_pipeline.md](src/hanks_lab_to_nwb/embargo2026/adapting_the_pipeline.md) says what to
@@ -128,6 +133,7 @@ conversion cannot detect.
     ├── pyproject.toml                  dependencies
     ├── uv.lock                         exact versions installed by `uv sync`
     ├── spyglass/                       loading converted files into Spyglass
+    ├── dandi/                          uploading converted files to the DANDI Archive
     └── src/hanks_lab_to_nwb/
         ├── embargo2026/                the WM and bandit task experiment
         │   ├── convert_session.py          converts one session
