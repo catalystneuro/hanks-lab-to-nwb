@@ -19,6 +19,7 @@ dependencies = [
   "neuroconv @ git+https://github.com/catalystneuro/neuroconv.git@691181d36173806dc13ea31aeba04464bd91bd58",
   "pynwb>=4.2.0",  # minimum required by neuroconv; in-file external resources (HERD) need >=4.0.0
   "nwbinspector",
+  "dandi",  # organizing, validating and uploading to the DANDI Archive (dandi/ folder)
   "ndx-fiber-photometry==0.2.4",
   "ndx-ophys-devices==0.3.1",
   "ndx-structured-behavior==0.2.0",
