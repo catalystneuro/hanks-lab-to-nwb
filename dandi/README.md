@@ -111,7 +111,10 @@ Releasing the embargo and publishing a version are also done on the website; see
 
 ## What was and was not tested
 
-Steps 1 to 4 were run on sessions 119247 and 124770 with `--validate_only`. The upload step of
-this script has not been run: the files that are in the Dandiset were uploaded before the script
-was written. Use `--validate_only` first, and consider a sandbox rehearsal before the first real
-upload.
+The files that are in Dandiset 001973 were uploaded on 2026-11-13 by running by hand the same four
+`dandi` commands the script runs in steps 2 to 5 (`download`, `organize`, `validate`, `upload`),
+with the same options.
+
+The script itself was run through steps 1 to 4 on sessions 119247 and 124770 with
+`--validate_only`. Its upload step has not been run. Use `--validate_only` first, and consider a
+sandbox rehearsal before the first real upload.
