@@ -8,11 +8,10 @@
 |---|---|---|
 | Sex | M | M |
 | Strain | Long Evans | Long Evans |
-| Date of birth | 2024-03-19 | 2025-05-?? ⚠️ |
+| Date of birth | 2024-03-19 | 2025-05-20 |
 | Weight | 530 g | 540 g |
 
-⚠️ **Subject 238 DOB** **[required]**: lab reported `2025-05-0` — please confirm the correct date
-(currently using `2025-05-01` as a placeholder).
+Subject 238 date of birth was confirmed by the lab on 2026-09-23 as 2025-05-20.
 
 **Strain supplier** **[optional]**: which vendor supplied the Long Evans rats (e.g. Charles River,
 Envigo)? Long-Evans RRIDs are per supplier, so the strain is left out of the external resources
@@ -83,8 +82,6 @@ Already have: injection coordinates, volume (500 nL), titer
 ## 6. Fiber Photometry Data Processing
 
 - Ask for schematic diagram of the signal processing steps, it would be nice to add it to the tutorial
-- **`fpids` in `fp_data_{sessid}.pkl`** **[optional]**: one integer per region per session
-  (e.g. 119247: DLS 10191, NAc 10192, PL 10193, DMS 10194). The same implanted fiber gets a new
-  value each session, so it looks like a database ID for the recording rather than for the
-  device. What does it identify, and should it be stored? Not converted until confirmed; the
-  per-fiber `comments` are stored in the `FiberPhotometryTable` `notes` column.
+- **`fpids` in `fp_data_{sessid}.pkl`**: resolved. The lab confirmed they can be ignored, so they
+  are not converted. The per-fiber `comments` are stored in the `FiberPhotometryTable` `notes`
+  column.

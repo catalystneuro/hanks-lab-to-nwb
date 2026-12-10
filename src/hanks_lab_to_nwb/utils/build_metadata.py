@@ -12,8 +12,8 @@ def _fiber_note(recording_info: dict, region: str) -> str:
     """Note for one fiber's FiberPhotometryTable rows from the lab's per-fiber comment.
 
     ``recording_info`` is ``fp_data["fp_data"]``. ``comments`` is optional; returns an empty
-    string when there is no comment for ``region``. The per-fiber ``fpids`` are not stored until
-    the lab confirms what they identify.
+    string when there is no comment for ``region``. The per-fiber ``fpids`` are not stored; the
+    lab confirmed they can be ignored.
     """
     comment = str((recording_info.get("comments") or {}).get(region) or "").strip()
     return f"Lab comment: {comment}" if comment else ""

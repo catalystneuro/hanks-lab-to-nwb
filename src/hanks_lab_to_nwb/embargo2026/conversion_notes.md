@@ -164,9 +164,9 @@ too, and only become absolute after conversion.
 | subject_id | Sex | Strain | DOB | Weight | Species | Virus | Regions |
 |------------|-----|--------|-----|--------|---------|-------|---------|
 | 400 | M | Long Evans | 2024-03-19 | 530 g | Rattus norvegicus | AAV9-CAG-dLight3.8 (UNC) | PL, NAc, DMS, DLS |
-| 238 | M | Long Evans | 2025-05-?? ⚠️ | 540 g | Rattus norvegicus | AAV9-CAG-dLight3.8 (UNC) | NAc, DMS, DLS, TS |
+| 238 | M | Long Evans | 2025-05-20 | 540 g | Rattus norvegicus | AAV9-CAG-dLight3.8 (UNC) | NAc, DMS, DLS, TS |
 
-⚠️ Subject 238 DOB: lab reported `2025-05-0` — using `2025-05-01` as placeholder until confirmed.
+Subject 238 date of birth was confirmed by the lab on 2026-09-23.
 
 **Experimenter**: Stevenson, Tanner
 
@@ -355,7 +355,7 @@ names until they are re-executed.
 
 Uses ndx-structured-behavior 0.2.0 (installed from `../ndx-structured-behavior` editable,
 via `[tool.uv.sources]` in pyproject.toml). The 0.2.0 release removes the `EventsTable`
-name collision with pynwb ≥ 4.0 by re-using the core namespace type.
+name collision with pynwb ≥ 4.0 by reusing the core namespace type.
 
 **NWB structure:**
 - `nwbfile.lab_meta_data["task"]` (`Task`): type registries
