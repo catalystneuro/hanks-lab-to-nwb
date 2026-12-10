@@ -77,6 +77,10 @@ uv run python src/hanks_lab_to_nwb/embargo2026/convert_session.py
 With `stub_test = True` only the first samples of each series are written, to a `nwb_stub` folder
 inside the output folder. It takes seconds and is the quickest way to check a change.
 
+Every conversion prints three `UserWarning` messages from hdmf that start with "The linked table
+for DynamicTableRegion" and name `event_type`, `state_type` and `action_type`. They are expected
+and the file is written correctly.
+
 To convert every registered session found in the data folder:
 
 ```bash
@@ -113,8 +117,13 @@ The notebooks in `src/hanks_lab_to_nwb/tutorials` show how to read a converted f
 | `bpod_demo.ipynb` | Bpod states, events, actions and trials |
 | `dandi_001973_demo.ipynb` | Streaming a file from the DANDI Archive |
 
-The first three open a local file; change the path at the top of the notebook to your own. The
-notebooks need `jupyter`, which is not part of the conversion environment.
+The first three open a local file; change the path at the top of the notebook to your own.
+Jupyter is not part of the conversion environment. This command starts it with the conversion
+environment, without installing it permanently:
+
+```bash
+uv run --with jupyter jupyter lab src/hanks_lab_to_nwb/tutorials
+```
 
 ## Uploading to DANDI
 
@@ -125,9 +134,14 @@ videos to the DANDI Archive with `dandi/upload_to_dandi.py`.
 
 [adapting_the_pipeline.md](src/hanks_lab_to_nwb/embargo2026/adapting_the_pipeline.md) says what to
 edit for a new session, brain region, fiber count, wavelength, preprocessing step, Bpod task or
-camera, how to add pose estimation, and how to start a new experiment. Read its section "Changes that convert without an
-error" after any change to the rig, the task or the preprocessing: it lists the mistakes the
-conversion cannot detect.
+camera, how to add pose estimation, and how to start a new experiment.
+
+After any change to the rig, the task or the preprocessing, read two of its sections:
+
+- [Changes that convert without an error](src/hanks_lab_to_nwb/embargo2026/adapting_the_pipeline.md#changes-that-convert-without-an-error) lists the
+  mistakes the conversion cannot detect.
+- [After any change](src/hanks_lab_to_nwb/embargo2026/adapting_the_pipeline.md#after-any-change) is the checklist for testing the edits with a stub
+  conversion and NWB Inspector.
 
 ## Repository structure
 

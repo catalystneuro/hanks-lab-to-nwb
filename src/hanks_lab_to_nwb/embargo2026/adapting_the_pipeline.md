@@ -7,7 +7,8 @@ its own, what you have to edit, and what happens if you don't.
 Some mistakes stop the conversion with an error. Others produce a file that looks fine and is
 wrong. Those are collected in
 [Changes that convert without an error](#changes-that-convert-without-an-error); go through that
-list after every change.
+list after every change. [After any change](#after-any-change) is the checklist to run once the
+edits are done: a stub conversion, NWB Inspector and a look at the file.
 
 Installing the package and running a conversion are described in the
 [README](../../../README.md).
@@ -83,6 +84,24 @@ These mistakes do stop the conversion with an error:
 - a listed processed signal or raw stream that is missing from the source file
 - a camera whose model differs from the one in `DORIC_CAMERA_TIME_PATH`
 
+## After any change
+
+1. Convert one session as a stub. In the `__main__` block at the bottom of `convert_session.py`
+   set `session_id`, the two paths and `stub_test = True`, then run the file. It writes to
+   `nwb_stub/` inside the output folder in seconds.
+2. Run `nwbinspector <output folder> --config dandi`.
+3. Go through
+   [Changes that convert without an error](#changes-that-convert-without-an-error).
+4. Open the file in `tutorials/bpod_demo.ipynb`, `tutorials/doric_fp_demo.ipynb` or
+   `tutorials/processed_fp_demo.ipynb` and check the FP table, the region labels and the `trials`
+   columns. Each notebook opens `nwb_output/sub-400_ses-119247.nwb`; change the path at the top to
+   your file. Start Jupyter with `uv run --with jupyter jupyter lab src/hanks_lab_to_nwb/tutorials`.
+5. With `convert_all_sessions.py`, read the "Converting N sessions" and `NOT CONVERTED` lines and
+   check the `exceptions/` folder in the output folder. A session that fails writes its traceback
+   there and does not stop the batch.
+6. For a new rig or synchronization setup, check that Bpod trial starts land on the DIO01 pulses
+   and that cue responses come after their cues.
+
 ## A new session, same rig and task
 
 Handled automatically:
@@ -110,6 +129,17 @@ subjects:                                              # only for a new rat
 
 The AIN to region mapping changes from session to session, even for the same rat. Take it from
 that session's `Subj Info.txt` entry, never from an earlier session.
+
+`Subj Info.txt` writes the mapping from region to channel and `ain_to_region` is from channel to
+region, so swap each pair when you copy it:
+
+```
+Subj Info.txt   FP Input Channel Region Mapping: {'NAc': 1, 'DMS': 2, 'TS': 3, 'DLS': 4}
+sessions.yaml   ain_to_region: { 1: NAc, 2: DMS, 3: TS, 4: DLS }
+```
+
+A mapping copied the wrong way round with valid channel numbers and region names converts
+without an error and labels the signals with the wrong regions.
 
 If you don't:
 
@@ -379,21 +409,3 @@ and `utils/` affect every experiment, so convert a session of each one after edi
 A different acquisition system or file format needs a new interface. See the
 [NeuroConv documentation](https://neuroconv.readthedocs.io/) for the interfaces it already
 provides.
-
-## After any change
-
-1. Convert one session as a stub. In the `__main__` block at the bottom of `convert_session.py`
-   set `session_id`, the two paths and `stub_test = True`, then run the file. It writes to
-   `nwb_stub/` inside the output folder in seconds.
-2. Run `nwbinspector <output folder> --config dandi`.
-3. Go through
-   [Changes that convert without an error](#changes-that-convert-without-an-error).
-4. Open the file in `tutorials/bpod_demo.ipynb`, `tutorials/doric_fp_demo.ipynb` or
-   `tutorials/processed_fp_demo.ipynb` and check the FP table, the region labels and the `trials`
-   columns. Each notebook opens `nwb_output/sub-400_ses-119247.nwb`; change the path at the top to
-   your file.
-5. With `convert_all_sessions.py`, read the "Converting N sessions" and `NOT CONVERTED` lines and
-   check the `exceptions/` folder in the output folder. A session that fails writes its traceback
-   there and does not stop the batch.
-6. For a new rig or synchronization setup, check that Bpod trial starts land on the DIO01 pulses
-   and that cue responses come after their cues.

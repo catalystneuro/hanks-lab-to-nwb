@@ -50,6 +50,8 @@ regions:
 #   ain_to_region  which brain region each Doric analog input (AIN) channel recorded. Take it from
 #                  this session's entry in Subj Info.txt: the mapping changes between sessions, even
 #                  for the same rat. Use the abbreviations listed under `regions` above.
+#                  Subj Info.txt writes region to channel ({'DLS': 1, ...}); here it is channel to
+#                  region ({ 1: DLS, ... }), so swap each pair.
 sessions:
   119247:  # subject 400
     task: wm_task
